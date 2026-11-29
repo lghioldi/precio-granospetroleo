@@ -1,24 +1,24 @@
 {
-  "updatedAt": "2026-11-29T15:01:24.083Z",
+  "updatedAt": "2026-11-29T15:31:09.061Z",
   "oilCheckedAt": "2026-11-29T14:31:08.879Z",
   "items": {
     "soja": {
-      "price": 357.14,
-      "at": "2026-11-29T14:01:19.310Z",
+      "price": 357.93,
+      "at": "2026-11-29T15:31:09.058Z",
       "trend": "down",
-      "note": "Pizarra del 26/11/2026 (granos.ar) · -0,88% vs. rueda anterior"
+      "note": "Pizarra del 26/11/2026 (BCR) · -0,66% vs. rueda anterior"
     },
     "maiz": {
-      "price": 169.63,
-      "at": "2026-11-29T14:01:19.310Z",
-      "trend": "down",
-      "note": "Pizarra del 26/11/2026 (granos.ar) · -0,16% vs. rueda anterior"
+      "price": 170,
+      "at": "2026-11-29T15:31:09.058Z",
+      "trend": "up",
+      "note": "Pizarra del 26/11/2026 (BCR) · +0,05% vs. rueda anterior"
     },
     "trigo": {
-      "price": 186.09,
-      "at": "2026-11-29T14:01:19.310Z",
+      "price": 186.5,
+      "at": "2026-11-29T15:31:09.058Z",
       "trend": "down",
-      "note": "Pizarra del 26/11/2026 (granos.ar) · -2,04% vs. rueda anterior"
+      "note": "Pizarra del 26/11/2026 (BCR) · -1,83% vs. rueda anterior"
     },
     "petroleo": {
       "price": 83.08,
@@ -52,7 +52,7 @@
         "2026-11-20": 356.46,
         "2026-11-24": 359.85,
         "2026-11-25": 360.31,
-        "2026-11-26": 357.14
+        "2026-11-26": 357.93
       },
       "maiz": {
         "2026-11-12": 179.5,
@@ -64,7 +64,7 @@
         "2026-11-20": 172,
         "2026-11-24": 172,
         "2026-11-25": 169.91,
-        "2026-11-26": 169.63
+        "2026-11-26": 170
       },
       "trigo": {
         "2026-11-12": 188.02,
@@ -76,11 +76,9 @@
         "2026-11-20": 190,
         "2026-11-24": 185,
         "2026-11-25": 189.97,
-        "2026-11-26": 186.09
+        "2026-11-26": 186.5
       }
     }
   },
-  "errors": [
-    "Granos: BCR: respondió HTTP 500; API de granos: respuesta sin cotizaciones"
-  ]
+  "errors": []
 }
