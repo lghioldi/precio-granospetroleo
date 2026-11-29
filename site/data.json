@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-11-29T14:01:19.313Z",
-  "oilCheckedAt": "2026-11-29T13:26:35.818Z",
+  "updatedAt": "2026-11-29T14:31:08.879Z",
+  "oilCheckedAt": "2026-11-29T14:31:08.879Z",
   "items": {
     "soja": {
       "price": 357.14,
@@ -80,5 +80,7 @@
       }
     }
   },
-  "errors": []
+  "errors": [
+    "Granos: BCR: respondió HTTP 500; API de granos: respuesta sin cotizaciones"
+  ]
 }
