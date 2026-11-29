@@ -1,22 +1,22 @@
 {
-  "updatedAt": "2026-11-29T13:31:07.804Z",
+  "updatedAt": "2026-11-29T14:01:19.313Z",
   "oilCheckedAt": "2026-11-29T13:26:35.818Z",
   "items": {
     "soja": {
       "price": 357.14,
-      "at": "2026-11-29T13:31:07.767Z",
+      "at": "2026-11-29T14:01:19.310Z",
       "trend": "down",
       "note": "Pizarra del 26/11/2026 (granos.ar) · -0,88% vs. rueda anterior"
     },
     "maiz": {
       "price": 169.63,
-      "at": "2026-11-29T13:31:07.767Z",
+      "at": "2026-11-29T14:01:19.310Z",
       "trend": "down",
       "note": "Pizarra del 26/11/2026 (granos.ar) · -0,16% vs. rueda anterior"
     },
     "trigo": {
       "price": 186.09,
-      "at": "2026-11-29T13:31:07.767Z",
+      "at": "2026-11-29T14:01:19.310Z",
       "trend": "down",
       "note": "Pizarra del 26/11/2026 (granos.ar) · -2,04% vs. rueda anterior"
     },
