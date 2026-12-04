@@ -1,30 +1,30 @@
 {
-  "updatedAt": "2026-12-04T06:31:06.615Z",
-  "oilCheckedAt": "2026-12-04T05:58:51.790Z",
+  "updatedAt": "2026-12-04T07:01:24.924Z",
+  "oilCheckedAt": "2026-12-04T07:01:24.924Z",
   "items": {
     "soja": {
       "price": 358.03,
-      "at": "2026-12-04T06:31:06.611Z",
+      "at": "2026-12-04T07:01:24.924Z",
       "trend": "down",
       "note": "Pizarra del 02/12/2026 (BCR) · -0,74% vs. rueda anterior"
     },
     "maiz": {
       "price": 176,
-      "at": "2026-12-04T06:31:06.611Z",
+      "at": "2026-12-04T07:01:24.924Z",
       "trend": "up",
       "note": "Pizarra del 02/12/2026 (BCR) · +2,32% vs. rueda anterior"
     },
     "trigo": {
       "price": 195,
-      "at": "2026-12-04T06:31:06.611Z",
+      "at": "2026-12-04T07:01:24.924Z",
       "trend": "up",
       "note": "Pizarra del 02/12/2026 (BCR) · +4,83% vs. rueda anterior"
     },
     "petroleo": {
-      "price": 83.62,
-      "at": "2026-12-04T05:56:18.396Z",
+      "price": 84.07,
+      "at": "2026-12-04T06:56:14.222Z",
       "trend": "down",
-      "note": "-0,81% vs. ayer (US$ 84,30)",
+      "note": "-0,27% vs. ayer (US$ 84,30)",
       "label": "Petróleo WTI"
     }
   },
@@ -39,7 +39,7 @@
       "2026-12-01": 86.58,
       "2026-12-02": 87.12,
       "2026-12-03": 84.3,
-      "2026-12-04": 83.62
+      "2026-12-04": 84.07
     },
     "granos": {
       "soja": {
