@@ -3,7 +3,8 @@
 //
 // GRANOS: fuente principal = pizarra de la Cámara Arbitral de Cereales (BCR Rosario).
 //         Respaldo = API de granos.ar (si la página de la BCR no responde o cambia).
-// PETRÓLEO: OilPriceAPI.
+// PETRÓLEO: EnergypriceAPI si existe el Secret ENERGY_API_KEY (plan gratis: 100 consultas por mes);
+//           si no, OilPriceAPI (Secret OIL_API_KEY).
 //
 // Colores de las tarjetas (comparación diaria):
 //  - Granos: precio de la rueda actual contra la rueda anterior guardada en el historial.
@@ -21,7 +22,14 @@ const CONFIG = {
   file: 'site/data.json',
   timeZone: 'America/Argentina/Buenos_Aires',
   historyDays: 10,                          // fechas de historial que se conservan
-  oilMinMinutes: 60,                       // mínimo entre consultas exitosas al petróleo (cuida la cuota de la API)
+  oilMinMinutes: 60,                        // OilPriceAPI: mínimo entre consultas (el plan gratis da 50 por día)
+  // EnergypriceAPI (se usa si existe el Secret ENERGY_API_KEY). Plan gratis: 100 consultas por mes.
+  energyApiKey: process.env.ENERGY_API_KEY ?? '',
+  energyUrl: 'https://api.energypriceapi.com/v1/latest',
+  energyKeyParam: 'api_key',                // nombre del parámetro de la clave (confirmar en su documentación)
+  energySymbol: 'WTI',                      // o BRENT
+  energyMinMinutes: 240,                    // mínimo entre consultas: 4 horas
+  energyHours: [9, 19],                     // solo consulta entre estas horas (Argentina), de lunes a viernes
 };
 /* ================================================================= */
 
@@ -124,8 +132,44 @@ async function getGrains(history) {
 }
 
 /* ---------- Petróleo ---------- */
-async function fetchOil(history) {
-  if (!CONFIG.oilApiKey) throw new Error('Falta el Secret OIL_API_KEY');
+function buildOil({ price, at, source }, history) {
+  const days = Object.keys(history).filter((d) => d < today()).sort();
+  const ref = days.length ? history[days.at(-1)] : null;
+  const pct = ref ? ((price - ref) / ref) * 100 : null;
+  history[today()] = price;          // último precio visto hoy
+  const code = CONFIG.energyApiKey ? CONFIG.energySymbol : CONFIG.oilCode;
+  return [{
+    id: 'petroleo',
+    price,
+    at,
+    label: code.toUpperCase().startsWith('BRENT') ? 'Petróleo Brent' : 'Petróleo WTI',
+    note: [pct == null ? 'Sin dato de ayer todavía' : `${withSign(pct)} vs. ayer (US$ ${num.format(ref)})`, source].join(' · '),
+    trend: trendFromPct(pct),
+  }];
+}
+
+async function fetchEnergyApi(history) {
+  const sym = CONFIG.energySymbol;
+  const url = `${CONFIG.energyUrl}?${CONFIG.energyKeyParam}=${encodeURIComponent(CONFIG.energyApiKey)}&base=USD&currencies=${sym}`;
+  const json = await getJson(url, {}, 'EnergypriceAPI');   // los errores no incluyen la dirección: la clave no se muestra
+  if (json.success === false) {
+    throw new Error(`EnergypriceAPI: ${json.error?.info ?? json.error?.message ?? 'la respuesta indica un error'}`);
+  }
+  const rates = json.rates ?? {};
+  let price = Number(rates[`USD${sym}`]);                  // precio en dólares, si viene expresado así
+  if (!Number.isFinite(price)) {
+    const v = Number(rates[sym]);
+    price = v > 0 && v < 1 ? 1 / v : v;                    // si viene invertido (barriles por dólar), se da vuelta
+  }
+  if (!Number.isFinite(price) || price < 10 || price > 300) {
+    throw new Error(`EnergypriceAPI: precio fuera de lo esperado (campos recibidos: ${Object.keys(rates).join(', ') || 'ninguno'})`);
+  }
+  const ts = Number(json.timestamp);
+  const at = Number.isFinite(ts) && ts > 0 ? new Date((ts > 1e12 ? ts : ts * 1000)).toISOString() : new Date().toISOString();
+  return buildOil({ price, at, source: 'Fuente: EnergypriceAPI' }, history);
+}
+
+async function fetchOilPriceApi(history) {
   const json = await getJson(
     `${OIL_URL}?by_code=${encodeURIComponent(CONFIG.oilCode)}`,
     { headers: { Authorization: `Token ${CONFIG.oilApiKey}` } },
@@ -133,20 +177,21 @@ async function fetchOil(history) {
   );
   const price = Number(json.data?.price);
   if (!Number.isFinite(price)) throw new Error('OilPriceAPI no devolvió un precio válido');
+  return buildOil({ price, at: json.data.created_at ?? new Date().toISOString(), source: 'Fuente: OilPriceAPI' }, history);
+}
 
-  const days = Object.keys(history).filter((d) => d < today()).sort();
-  const ref = days.length ? history[days.at(-1)] : null;
-  const pct = ref ? ((price - ref) / ref) * 100 : null;
-  history[today()] = price;          // último precio visto hoy
+async function fetchOil(history) {
+  if (CONFIG.energyApiKey) return fetchEnergyApi(history);
+  if (!CONFIG.oilApiKey) throw new Error('Falta un Secret con la clave del petróleo (ENERGY_API_KEY u OIL_API_KEY)');
+  return fetchOilPriceApi(history);
+}
 
-  return [{
-    id: 'petroleo',
-    price,
-    at: json.data.created_at ?? new Date().toISOString(),
-    label: CONFIG.oilCode.startsWith('BRENT') ? 'Petróleo Brent' : 'Petróleo WTI',
-    note: pct == null ? 'Sin dato de ayer todavía' : `${withSign(pct)} vs. ayer (US$ ${num.format(ref)})`,
-    trend: trendFromPct(pct),
-  }];
+// Lunes a viernes, dentro del horario configurado (hora de Argentina)
+function energyWindowOpen() {
+  const parts = new Intl.DateTimeFormat('en-US', { timeZone: CONFIG.timeZone, weekday: 'short', hour: 'numeric', hourCycle: 'h23' }).formatToParts(new Date());
+  const wd = parts.find((x) => x.type === 'weekday').value;
+  const h = Number(parts.find((x) => x.type === 'hour').value);
+  return !['Sat', 'Sun'].includes(wd) && h >= CONFIG.energyHours[0] && h < CONFIG.energyHours[1];
 }
 
 const prune = (obj) =>
@@ -163,18 +208,23 @@ async function main() {
   };
   const errors = [];
 
-  // El plan gratuito de OilPriceAPI tiene pocas consultas: se consulta como mucho cada oilMinMinutes.
-  // Si la consulta falla, se reintenta en la próxima corrida.
-  const oilDue = !old.items?.petroleo || !old.oilCheckedAt ||
-    Date.now() - Date.parse(old.oilCheckedAt) >= CONFIG.oilMinMinutes * 60000;
-  if (!oilDue) console.log('Petróleo: se omite esta consulta para cuidar la cuota de la API.');
+  // Las APIs gratuitas de petróleo tienen pocas consultas: se consulta como mucho cada cierto intervalo.
+  // Cada intento cuenta (salga bien o mal) para no gastar la cuota reintentando. Al cambiar de proveedor se consulta enseguida.
+  const useEnergy = Boolean(CONFIG.energyApiKey);
+  const provider = useEnergy ? 'energypriceapi' : 'oilpriceapi';
+  const minMinutes = useEnergy ? CONFIG.energyMinMinutes : CONFIG.oilMinMinutes;
+  const inWindow = !useEnergy || energyWindowOpen();
+  const lastAttempt = old.oilCheckedAt ? Date.parse(old.oilCheckedAt) : 0;
+  const oilDue = old.oilSource !== provider || (inWindow && Date.now() - lastAttempt >= minMinutes * 60000);
+  if (!oilDue) console.log('Petróleo: se omite esta consulta (fuera de horario o dentro del intervalo mínimo) para cuidar la cuota de la API.');
 
   const [grains, oil] = await Promise.allSettled([
     getGrains(history.granos),
     oilDue ? fetchOil(history.petroleo) : Promise.resolve([]),
   ]);
   let oilCheckedAt = old.oilCheckedAt ?? null;
-  if (oilDue && oil.status === 'fulfilled') oilCheckedAt = new Date().toISOString();
+  let oilSource = old.oilSource ?? null;
+  if (oilDue) { oilCheckedAt = new Date().toISOString(); oilSource = provider; }
   for (const r of [grains, oil]) {
     if (r.status === 'rejected') {
       errors.push(r.reason.message);
@@ -195,7 +245,7 @@ async function main() {
   history.petroleo = prune(history.petroleo);
   for (const id of Object.keys(history.granos)) history.granos[id] = prune(history.granos[id]);
 
-  await writeFile(CONFIG.file, JSON.stringify({ updatedAt: new Date().toISOString(), oilCheckedAt, items, history, errors }, null, 2) + '\n');
+  await writeFile(CONFIG.file, JSON.stringify({ updatedAt: new Date().toISOString(), oilCheckedAt, oilSource, items, history, errors }, null, 2) + '\n');
   console.log('Datos guardados en', CONFIG.file);
 }
 
