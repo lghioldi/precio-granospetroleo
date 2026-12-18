@@ -31,6 +31,7 @@ jobs:
         run: node scripts/update.mjs
         env:
           OIL_API_KEY: ${{ secrets.OIL_API_KEY }}
+          ENERGY_API_KEY: ${{ secrets.ENERGY_API_KEY }}
 
       - name: Guardar datos en el repositorio
         run: |
