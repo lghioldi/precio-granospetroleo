@@ -1,23 +1,23 @@
 {
-  "updatedAt": "2026-12-25T16:01:14.554Z",
-  "oilCheckedAt": "2026-12-25T12:01:30.797Z",
+  "updatedAt": "2026-12-25T16:31:02.727Z",
+  "oilCheckedAt": "2026-12-25T16:31:02.727Z",
   "oilSource": "energypriceapi",
   "items": {
     "soja": {
       "price": 356.39,
-      "at": "2026-12-25T16:01:14.553Z",
+      "at": "2026-12-25T16:31:02.727Z",
       "trend": "down",
       "note": "Pizarra del 22/12/2026 (BCR) · -0,52% vs. rueda anterior"
     },
     "maiz": {
       "price": 179.99,
-      "at": "2026-12-25T16:01:14.553Z",
+      "at": "2026-12-25T16:31:02.727Z",
       "trend": "down",
       "note": "Pizarra del 22/12/2026 (BCR) · -0,55% vs. rueda anterior"
     },
     "trigo": {
       "price": 205,
-      "at": "2026-12-25T16:01:14.553Z",
+      "at": "2026-12-25T16:31:02.727Z",
       "trend": "up",
       "note": "Pizarra del 22/12/2026 (BCR) · +0,99% vs. rueda anterior"
     },
